@@ -32,6 +32,8 @@ from .layout import (
     WEEK_STRIP_HIGHLIGHT_GRAY,
     WEEK_STRIP_DAY_FONT_SIZE,
     WEEK_STRIP_WEEKDAY_FONT_SIZE,
+    WEEK_STRIP_WEEKDAY_TOP_PADDING,
+    WEEK_STRIP_DAY_BOTTOM_PADDING,
     DAILY_SECTION_GAP,
     DAILY_SECTION_PADDING,
     DAILY_CHECKBOX_SIZE,
@@ -157,6 +159,9 @@ def draw_month_page(c: canvas.Canvas, metadata: dict) -> None:
 
     grid_start_y = PAGE_HEIGHT - MARGIN_TOP - TITLE_HEIGHT - 35
 
+    # Padding for weekday names (space from top of header area)
+    WEEKDAY_TOP_PADDING = 15
+
     for i, day_name in enumerate(weekdays):
         x = (
             MARGIN_LEFT
@@ -167,7 +172,7 @@ def draw_month_page(c: canvas.Canvas, metadata: dict) -> None:
             )
             / 2
         )
-        c.drawString(x, grid_start_y, day_name)
+        c.drawString(x, grid_start_y + WEEKDAY_TOP_PADDING, day_name)
 
     # Calculate grid position
     grid_start_y -= GRID_HEADER_HEIGHT + 20
@@ -199,9 +204,13 @@ def draw_month_page(c: canvas.Canvas, metadata: dict) -> None:
         # Draw day number
         day_str = str(day)
         text_width = c.stringWidth(day_str, GRID_FONT, GRID_FONT_SIZE)
+        
+        # Padding for day number (space from bottom of cell)
+        DAY_NUMBER_BOTTOM_PADDING = 35
+        
         c.drawString(
             x + (CELL_WIDTH - text_width) / 2,
-            y + cell_height - 30,
+            y + cell_height - DAY_NUMBER_BOTTOM_PADDING,
             day_str,
         )
 
@@ -217,12 +226,12 @@ def draw_month_page(c: canvas.Canvas, metadata: dict) -> None:
             row += 1
         day += 1
 
-    # Checklist navigation button (top-right corner)
+    # Todo navigation button (top-right corner)
     c.setFont(NAV_FONT, NAV_FONT_SIZE)
     checklist_btn_x = PAGE_WIDTH - MARGIN_RIGHT - NAV_BUTTON_WIDTH
     checklist_btn_y = PAGE_HEIGHT - MARGIN_TOP - 35
     c.rect(checklist_btn_x, checklist_btn_y, NAV_BUTTON_WIDTH, NAV_BUTTON_HEIGHT)
-    cl_text = "Checklist"
+    cl_text = "Todo"
     cl_text_width = c.stringWidth(cl_text, NAV_FONT, NAV_FONT_SIZE)
     c.drawString(
         checklist_btn_x + (NAV_BUTTON_WIDTH - cl_text_width) / 2,
@@ -294,10 +303,10 @@ def _draw_nav_strip(
             )
 
         elif col == 8:
-            # --- Checklist button cell ---
+            # --- Todo button cell ---
             c.rect(cell_x, cell_y, cell_width, WEEK_STRIP_CELL_HEIGHT)
             c.setFont(TITLE_FONT, NAV_FONT_SIZE)
-            label = "Checklist"
+            label = "Todo"
             lw = c.stringWidth(label, TITLE_FONT, NAV_FONT_SIZE)
             c.drawString(
                 cell_x + (cell_width - lw) / 2,
@@ -336,7 +345,7 @@ def _draw_nav_strip(
             )
             c.drawString(
                 cell_x + (cell_width - wd_width) / 2,
-                cell_y + WEEK_STRIP_CELL_HEIGHT - 20,
+                cell_y + WEEK_STRIP_WEEKDAY_TOP_PADDING,
                 wd_text,
             )
 
@@ -349,7 +358,7 @@ def _draw_nav_strip(
             text_width = c.stringWidth(day_str, TITLE_FONT, WEEK_STRIP_DAY_FONT_SIZE)
             c.drawString(
                 cell_x + (cell_width - text_width) / 2,
-                cell_y + 15,
+                cell_y + WEEK_STRIP_CELL_HEIGHT - WEEK_STRIP_DAY_BOTTOM_PADDING,
                 day_str,
             )
 
